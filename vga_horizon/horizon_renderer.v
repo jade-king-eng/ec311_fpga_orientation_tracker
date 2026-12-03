@@ -54,14 +54,12 @@ module horizon_renderer #(
     output reg               hsync_out,
     output reg               vsync_out
 );
-    // ---- colours (4 bits per channel on the Nexys4 DDR) ----------------------
     localparam [11:0] C_SKY    = 12'h4AF;
     localparam [11:0] C_GROUND = 12'h852;
     localparam [11:0] C_WHITE  = 12'hFFF;
     localparam [11:0] C_PLANE  = 12'hFC0;  // yellow-orange aircraft symbol
     localparam [11:0] C_BLACK  = 12'h000;
 
-    // ---- per-frame latch of pitch/roll ---------------------------------------
     wire signed [9:0] sin_c, cos_c;
     trig_lut u_trig (.angle(roll), .sin_q8(sin_c), .cos_q8(cos_c));
 
@@ -85,7 +83,6 @@ module horizon_renderer #(
         end
     end
 
-    // ---- stage 1: centre the coordinates -------------------------------------
     reg signed [10:0] dx1, dy1;
     reg               hs1, vs1, vid1;
     always @(posedge clk) if (pix_en) begin
@@ -96,7 +93,6 @@ module horizon_renderer #(
         vid1 <= video_on_in;
     end
 
-    // ---- stage 2: rotation products + fixed aircraft symbol ------------------
     wire signed [10:0] adx = dx1[10] ? -dx1 : dx1;
     wire wing = (adx >= 11'sd64) && (adx <= 11'sd130) && (dy1 >= -11'sd2) && (dy1 <= 11'sd2);
     wire tip  = (adx >= 11'sd62) && (adx <= 11'sd66)  && (dy1 >=  11'sd0) && (dy1 <= 11'sd14);
@@ -115,7 +111,6 @@ module horizon_renderer #(
         vid2 <= vid1;
     end
 
-    // ---- stage 3: rotated coordinates (Q8 -> integer pixels) -----------------
     reg signed [11:0] v, u;
     reg               plane3, hs3, vs3, vid3;
     always @(posedge clk) if (pix_en) begin
@@ -127,7 +122,6 @@ module horizon_renderer #(
         vid3   <= vid2;
     end
 
-    // ---- stage 4: classify the pixel -----------------------------------------
     wire signed [12:0] w  = v - pitch_px;            // px below the horizon line (<0 = sky)
     wire signed [12:0] wm = w + 13'sd16;             // rung centres land on wm[4:0] == 16
     wire signed [7:0]  k  = wm >>> 5;                // rung band: k=-1 -> +10 deg, k=+1 -> -10 deg
