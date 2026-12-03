@@ -40,7 +40,6 @@ module vga_timing #(
     localparam H_TOTAL = H_VIS + H_FP + H_SYNC + H_BP;   // 800
     localparam V_TOTAL = V_VIS + V_FP + V_SYNC + V_BP;   // 525
 
-    // ---- divide-by-4 pixel enable -------------------------------------------
     reg [1:0] div = 2'd0;
     always @(posedge clk) begin
         if (reset) div <= 2'd0;
@@ -48,7 +47,6 @@ module vga_timing #(
     end
     assign pix_en = (div == 2'd3);
 
-    // ---- pixel / line counters ----------------------------------------------
     reg [9:0] hcnt = 10'd0;
     reg [9:0] vcnt = 10'd0;
     always @(posedge clk) begin
