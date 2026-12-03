@@ -26,7 +26,6 @@ module horizon_demo_top #(
 );
     wire reset = ~CPU_RESETN;
 
-    // ---- slow tick generator --------------------------------------------------
     reg [SWEEP_BITS-1:0] tick_cnt = 0;
     reg                  half     = 1'b0;
     always @(posedge CLK100MHZ) tick_cnt <= tick_cnt + 1'b1;
@@ -34,7 +33,6 @@ module horizon_demo_top #(
     always @(posedge CLK100MHZ) if (tick_r) half <= ~half;
     wire tick_p = tick_r & half;                // pitch steps at half the roll rate
 
-    // ---- auto sweep: triangle waves --------------------------------------------
     reg signed [8:0] roll_a  = 9'sd0;
     reg signed [8:0] pitch_a = 9'sd0;
     reg              roll_up = 1'b1, pitch_up = 1'b1;
@@ -61,7 +59,6 @@ module horizon_demo_top #(
         end
     end
 
-    // ---- manual: switches ------------------------------------------------------
     wire signed [8:0] pitch_m = {SW[5], SW[5], SW[5:0], 1'b0};     // 2 * signed(SW[5:0])
     wire signed [6:0] roll_s  = SW[12:6];
     wire signed [9:0] roll_x3 = roll_s * 3'sd3;
@@ -70,7 +67,6 @@ module horizon_demo_top #(
     wire signed [8:0] pitch_sel = SW[15] ? pitch_a : pitch_m;
     wire signed [8:0] roll_sel  = SW[15] ? roll_a  : roll_m;
 
-    // ---- the module under test -------------------------------------------------
     vga_horizon u_horizon (
         .clk(CLK100MHZ), .reset(reset),
         .pitch(pitch_sel), .roll(roll_sel),
