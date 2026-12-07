@@ -11,6 +11,7 @@ module tb_orientation_processing;
     wire signed [8:0] pitch, roll;
     integer failures = 0;
     integer i;
+    localparam integer MAX_ANGLE_CYCLES = 54;
 
     orientation_processing #(.X_OFFSET(12'sd10)) dut (
         .clk(clk), .reset(reset), .sample_valid(sample_valid),
@@ -19,7 +20,7 @@ module tb_orientation_processing;
     );
 
     // x is the desired corrected reading. Add the simulated X-axis bias.
-    task send_sample;
+    task start_sample;
         input signed [11:0] x, y, z;
         begin
             @(negedge clk);
@@ -29,7 +30,14 @@ module tb_orientation_processing;
             sample_valid = 1;
             @(negedge clk);
             sample_valid = 0;
-            @(negedge clk);
+        end
+    endtask
+
+    task send_sample;
+        input signed [11:0] x, y, z;
+        begin
+            start_sample(x, y, z);
+            repeat (MAX_ANGLE_CYCLES) @(negedge clk);
         end
     endtask
 
@@ -62,7 +70,12 @@ module tb_orientation_processing;
         send_sample(0, 0, 1000);
         check_angles(0, 0);
 
-        send_sample(1000, 0, 1000);
+        start_sample(1000, 0, 1000);
+        repeat (MAX_ANGLE_CYCLES - 1) begin
+            @(negedge clk);
+            check_angles(0, 0); // Outputs hold while the next result is calculated.
+        end
+        @(negedge clk);
         check_angles(14, 0); // one filtered step: atan2(250, 1000)
         for (i = 0; i < 40; i = i + 1)
             send_sample(1000, 0, 1000);
