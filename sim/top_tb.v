@@ -81,7 +81,7 @@ module top_tb();
                 8'h00: rd = 8'hAD;                       // device ID
                 8'h01: rd = 8'h1D;
                 8'h02: rd = 8'hF2;
-                8'h0B: rd = 8'h01;                       // status: DATA_READY = 1
+                8'h0B: rd = 8'h41;                       // AWAKE and DATA_READY
                 8'h0E: rd = sx[7:0];                     // XDATA_L
                 8'h0F: rd = {{4{sx[11]}}, sx[11:8]};     // XDATA_H (sign extended)
                 8'h10: rd = sy[7:0];
@@ -146,6 +146,8 @@ module top_tb();
 
         // phase 1: board level (startup takes ~60 us, then samples arrive)
         #200_000;
+        if (led[0] !== 1'b0)
+            $fatal(1, "Accelerometer fault with AWAKE and DATA_READY set");
 
         // phase 2: pitch up about 30 degrees
         sx = 500;
