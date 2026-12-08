@@ -258,10 +258,11 @@ module orientation_processing #(
                 else
                     pitch <= relative_pitch[8:0];
 
+                // Use the shortest signed difference across the +/-180 boundary.
                 if (relative_roll > 10'sd180)
-                    roll <= 9'sd180;
+                    roll <= relative_roll - 10'sd360;
                 else if (relative_roll < -10'sd180)
-                    roll <= -9'sd180;
+                    roll <= relative_roll + 10'sd360;
                 else
                     roll <= relative_roll[8:0];
             end
