@@ -263,10 +263,10 @@ module adxl362_spi #(
 
                         READ_STATUS: begin
 
-                            // Bit 6 = user register error.
+                            // Bit 7 = user register error.
                             // Bit 0 = data ready.
 
-                            if (rx_shift[6]) begin
+                            if (rx_shift[7]) begin
 
                                 sensor_error <= 1'b1;
                                 state <= FAULT;
