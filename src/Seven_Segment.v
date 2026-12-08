@@ -53,18 +53,18 @@ module Seven_Segment(
         else
             p_digits = {BLANK, p_h, p_t, p_o};
     end
-    //chooses which od the 4 digits to show for roll
+    //chooses which of the 4 digits to show for roll
     reg [15:0] r_digits;
     always @(*) begin
         if (r_oor)
-            r_digits = {DASH, DASH, DASH, DASH};
+            r_digits = {DASH, DASH, DASH, DASH}; //if the digits are out of range it shows dashes
         else if (r_neg)
-            r_digits = {DASH, r_h, r_t, r_o};
+            r_digits = {DASH, r_h, r_t, r_o}; //if the digits are negative it shows a dash and then the digits
         else
-            r_digits = {BLANK, r_h, r_t, r_o};
+            r_digits = {BLANK, r_h, r_t, r_o}; //if positive, it shows no dash and the rest of the digits
     end
     
-    display_mux mux(.clk(clk), .rst(rst), .digits({p_digits, r_digits}), .seg(seg), .an(an)
+    display_mux mux(.clk(clk), .rst(rst), .digits({p_digits, r_digits}), .seg(seg), .an(an) //instantiating the variables from display_mux into seven segment display
     );
     
 endmodule

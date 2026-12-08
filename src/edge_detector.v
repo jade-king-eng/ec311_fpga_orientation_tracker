@@ -19,6 +19,11 @@
 // 
 //////////////////////////////////////////////////////////////////////////////////
 
+/*detecting the rising edge of a signal, so it detects the moment the button changes from 0 to 1.
+the button is released and then current =0, previous =0, trigger -0, 
+now button is pressed and debounced: current =1; previous =0; trigger =1
+now we go to the next clock cycle: current =1; previous =1; trigger =0
+now the button stays held: current =1, previous =1, trigger stays at 0 */
 
 module edge_detector(
     input  wire clk,

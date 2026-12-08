@@ -19,6 +19,16 @@
 // 
 //////////////////////////////////////////////////////////////////////////////////
 
+
+/* 1. The accelerometer (ADXL362) measures acceleration along the X, Y, and Z axes.
+2. The SPI controller communicates with the accelerometer and retrieves those measurements.
+3. The orientation-processing module takes the sensor readings and performs the calculations to determine the board's pitch and roll.
+4. The results go to two displays:
+- The seven-segment display shows the actual numerical pitch and roll angles.
+- The VGA display shows a visual representation of the board's orientation through an artificial horizon.
+5. The zero button allows you to reset the reference angles. The debouncer cleans up the button signal, and the edge detector makes sure the zeroing action happens once per press.
+6. The reset button resets the system, while the debug LEDs help monitor sensor errors, button activity, and incoming sensor samples. */
+
 module top(
     input  wire        clk,        // 100 MHz
     input  wire        btnc,       // zero button
