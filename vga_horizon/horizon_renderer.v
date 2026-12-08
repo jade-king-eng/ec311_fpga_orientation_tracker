@@ -1,39 +1,43 @@
 `timescale 1ns / 1ps
-// -----------------------------------------------------------------------------
-// horizon_renderer.v   -   artificial horizon pixel generator
+// final summary for aishat top:
+// horizon_renderer.v - draws the artificial horizon on screen
 //
-// Given the current pixel (x,y) and the board's pitch/roll, decides the colour of
-// that pixel. No trig at run time and no floating point: for every pixel we rotate
-// its screen coordinates into the aircraft frame with a sin/cos lookup table, then
-// ask "which side of the horizon am I on?".
+// Uses the current pixel (x,y) and the plane's pitch/roll to figure out
+// what color that pixel should be. Rotates the pixel coordinates using
+// the sin/cos LUT, then checks if the pixel is sky or ground.
 //
-//   dx = x - 320,  dy = y - 240                     (screen centre is the origin)
-//   v  =  dy*cos(roll) + dx*sin(roll)               distance "below" the tilted horizon axis
-//   u  =  dx*cos(roll) - dy*sin(roll)               distance ALONG the tilted horizon
-//   w  =  v - pitch_px                              distance from the horizon line
-//   w < 0  -> sky,   w >= 0 -> ground,   |w| <= 1 -> white horizon line
+// dx = x - 320, dy = y - 240     // center of screen
+// v = dy*cos(roll) + dx*sin(roll)
+// u = dx*cos(roll) - dy*sin(roll)
+// w = v - pitch_px
 //
-// Pitch ladder: a rung every 10 degrees. With 3.2 px per degree, 10 degrees = 32 px,
-// so "w mod 32" locates rungs without any divider (just look at the low 5 bits).
-// Rungs are measured in the rotated frame (v,u), so they tilt with the horizon.
+// w < 0  = sky
+// w >= 0 = ground
+// |w| <= 1 = white horizon line
 //
-// Fixed aircraft symbol (yellow) is drawn in plain screen coordinates, not rotated.
+// Pitch ladder: one mark every 10 degrees (32 pixels).
+// Uses the rotated coordinates so the marks move with the horizon.
 //
-// SIGN CONVENTION (flip with the parameters if your board feels backwards)
-//   pitch > 0 : nose up    -> horizon moves DOWN the screen
-//   roll  > 0 : bank right -> horizon rotates counter-clockwise (right side up)
+// The yellow plane stays fixed in the middle of the screen.
 //
-// INPUT FORMAT (agree on this with Person 2)
-//   pitch, roll : signed 9-bit, whole degrees, 0 = level.
-//   pitch is clamped to +-90; roll is valid over -180..+180.
+// Sign convention:
+// pitch > 0 = nose up (horizon moves down)
+// roll > 0  = bank right
 //
-// PIPELINE (each stage advances on pix_en):
-//   in -> s1: dx,dy -> s2: 4 products -> s3: v,u -> s4: colour out   (4 pixels latency)
-//   hsync/vsync/video_on are delayed by the same 4 stages so image and sync stay aligned.
+// Inputs:
+// pitch and roll are signed 9-bit values in degrees.
+// Pitch is limited to +/-90 degrees.
 //
-// pitch/roll are sampled only at frame_tick (start of vertical blanking), so the
-// picture never tears mid-frame.
-// -----------------------------------------------------------------------------
+// Pipeline (4 stages):
+// 1. Center pixel coordinates
+// 2. Multiply by sin/cos
+// 3. Calculate rotated coordinates
+// 4. Figure out pixel color
+//
+// Sync signals go through the same stages so everything lines up.
+// Pitch and roll are only updated at the start of each frame so the
+// horizon doesn't jump around halfway through drawing the screen.
+
 module horizon_renderer #(
     parameter INVERT_ROLL  = 0,    // 1 = flip roll direction
     parameter INVERT_PITCH = 0     // 1 = flip pitch direction
@@ -54,21 +58,23 @@ module horizon_renderer #(
     output reg               hsync_out,
     output reg               vsync_out
 );
+    // colors (4 bits per channel)
     localparam [11:0] C_SKY    = 12'h4AF;
     localparam [11:0] C_GROUND = 12'h852;
     localparam [11:0] C_WHITE  = 12'hFFF;
-    localparam [11:0] C_PLANE  = 12'hFC0;  // yellow-orange aircraft symbol
+    localparam [11:0] C_PLANE  = 12'hFC0;  // yellow plane
     localparam [11:0] C_BLACK  = 12'h000;
 
+    // save pitch/roll once per frame
     wire signed [9:0] sin_c, cos_c;
     trig_lut u_trig (.angle(roll), .sin_q8(sin_c), .cos_q8(cos_c));
 
-    // clamp pitch to +-90 degrees
+    // keep pitch between -90 and +90
     wire signed [8:0] pitch_c = (pitch >  9'sd90) ?  9'sd90 :
                                 (pitch < -9'sd90) ? -9'sd90 : pitch;
     wire signed [8:0] pitch_e = INVERT_PITCH ? -pitch_c : pitch_c;
 
-    // 3.2 px/degree ~ 205/64 = 3.203
+    // convert pitch degrees to pixels (about 3.2 px per degree --- 3.2 px/degree ~ 205/64 = 3.203)
     wire signed [18:0] pitch_mul = pitch_e * 10'sd205;
 
     reg signed [9:0]  sin_r    = 10'sd0;
@@ -83,6 +89,7 @@ module horizon_renderer #(
         end
     end
 
+    // #1 move origin to center of screen
     reg signed [10:0] dx1, dy1;
     reg               hs1, vs1, vid1;
     always @(posedge clk) if (pix_en) begin
@@ -93,6 +100,7 @@ module horizon_renderer #(
         vid1 <= video_on_in;
     end
 
+    // #2 do the rotation multiplications + draw plane 
     wire signed [10:0] adx = dx1[10] ? -dx1 : dx1;
     wire wing = (adx >= 11'sd64) && (adx <= 11'sd130) && (dy1 >= -11'sd2) && (dy1 <= 11'sd2);
     wire tip  = (adx >= 11'sd62) && (adx <= 11'sd66)  && (dy1 >=  11'sd0) && (dy1 <= 11'sd14);
@@ -111,6 +119,7 @@ module horizon_renderer #(
         vid2 <= vid1;
     end
 
+    // #3 finish rotating the coordinates 
     reg signed [11:0] v, u;
     reg               plane3, hs3, vs3, vid3;
     always @(posedge clk) if (pix_en) begin
@@ -122,24 +131,24 @@ module horizon_renderer #(
         vid3   <= vid2;
     end
 
-    wire signed [12:0] w  = v - pitch_px;            // px below the horizon line (<0 = sky)
-    wire signed [12:0] wm = w + 13'sd16;             // rung centres land on wm[4:0] == 16
-    wire signed [7:0]  k  = wm >>> 5;                // rung band: k=-1 -> +10 deg, k=+1 -> -10 deg
+    wire signed [12:0] w  = v - pitch_px;            // px below the horizon line (<0 = sky) -- distance from the horizon
+    wire signed [12:0] wm = w + 13'sd16;             // rung centres land on wm[4:0] == 16 -- shift to line up ladder marks
+    wire signed [7:0]  k  = wm >>> 5;                // rung band: k=-1 -> +10 deg, k=+1 -> -10 deg -- which ladder mark
     wire        [4:0]  wf = wm[4:0];
 
     wire signed [11:0] au = u[11] ? -u : u;          // |u|
 
     wire horizon_line = (w >= -13'sd1) && (w <= 13'sd1);
 
-    wire rung_band    = (k != 8'sd0) && (k >= -8'sd9) && (k <= 8'sd9);   // up to +-90 deg
-    wire rung_thick   = (wf == 5'd15) || (wf == 5'd16);                  // 2 px thick
-    wire [11:0] half_w = k[0] ? 12'd28 : 12'd56;                         // odd k short, even k long
+    wire rung_band    = (k != 8'sd0) && (k >= -8'sd9) && (k <= 8'sd9);   // marks within +/-90 degrees
+    wire rung_thick   = (wf == 5'd15) || (wf == 5'd16);                  // make marks 2 px thick
+    wire [11:0] half_w = k[0] ? 12'd28 : 12'd56;                         // odd k short, even k long (shorter/longer marks)
     wire rung_len     = (au >= 12'sd16) && (au <= $signed(half_w));
     wire ladder       = rung_band & rung_thick & rung_len;
 
     reg [11:0] colour;
     always @(*) begin
-        if (!vid3)                       colour = C_BLACK;     // blanking must be black
+        if (!vid3)                       colour = C_BLACK;     // blanking must be black bc outside display area
         else if (plane3)                 colour = C_PLANE;
         else if (horizon_line | ladder)  colour = C_WHITE;
         else if (w < 0)                  colour = C_SKY;
