@@ -5,8 +5,8 @@
 //   angle   : signed 9-bit degrees. Values beyond +-180 saturate to +-180.
 //   sin_q8  : sin(angle) * 256   (range -256..256)
 //   cos_q8  : cos(angle) * 256   (range -256..256)
-// Only a 0..90 degree table is stored; the other quadrants use symmetry.
-// Purely combinational, so register the outputs if you use them in a fast path.
+// Only a 0..90 degree table is stored and the other quadrants use symmetry.
+// Purely combinationa!!!! so register the outputs if you use them in a fast path.
 // -----------------------------------------------------------------------------
 module trig_lut (
     input  wire signed [8:0] angle,
