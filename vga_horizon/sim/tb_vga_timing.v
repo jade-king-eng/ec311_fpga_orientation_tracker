@@ -1,5 +1,5 @@
 `timescale 1ns / 1ps
-// Self-checking testbench for vga_timing.
+// Self-checking testbench for vga_timing
 // Checks (in pixel ticks):  hsync low = 96, hsync period = 800,
 //                           vsync low = 2 lines (1600), vsync period = 525 lines (420000),
 //                           visible pixels per frame = 640*480 = 307200.
@@ -28,7 +28,6 @@ module tb_vga_timing;
     always @(posedge clk) if (!reset && pix_en) begin
         tick = tick + 1;
 
-        // ---- hsync ----
         if (hs_prev && !hsync) begin
             if (hs_fall_t >= 0 && (tick - hs_fall_t) != 800) begin
                 errors = errors + 1;
@@ -44,7 +43,6 @@ module tb_vga_timing;
             lines_checked = lines_checked + 1;
         end
 
-        // ---- vsync ----
         if (vs_prev && !vsync) begin
             if (vs_fall_t >= 0 && (tick - vs_fall_t) != 525*800) begin
                 errors = errors + 1;
@@ -59,7 +57,6 @@ module tb_vga_timing;
             end
         end
 
-        // ---- visible pixel count per frame ----
         if (video_on) vis_cnt = vis_cnt + 1;
         if (frame_tick) begin
             if (vis_cnt != 640*480) begin
@@ -70,7 +67,6 @@ module tb_vga_timing;
             frames_checked = frames_checked + 1;
         end
 
-        // ---- range sanity ----
         if (x > 799 || y > 524) begin
             errors = errors + 1;
             $display("FAIL: counter out of range x=%0d y=%0d", x, y);
@@ -92,7 +88,6 @@ module tb_vga_timing;
         $finish;
     end
 
-    // watchdog
     initial begin
         #200_000_000;
         $display("FAIL: timeout");
