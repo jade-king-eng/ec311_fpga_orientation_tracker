@@ -1,9 +1,7 @@
 `timescale 1ns / 1ps
 // -----------------------------------------------------------------------------
-// horizon_demo_top.v   -   stand-alone demo so you can test VGA without the
-//                          SPI / orientation modules.  NOT the project top level
-//                          this just feeds fake pitch/roll.
-//
+// horizon_demo_top.v   -  demo testing VGA without the  SPI / orientation modules
+//                      
 //   SW[15] = 1 : AUTO  - pitch sweeps +-30 deg, roll sweeps +-45 deg (triangle waves)
 //   SW[15] = 0 : MANUAL - all switches off = level
 //        SW[5:0]  : pitch, 6-bit two's complement x2 degrees  (-64..+62)
