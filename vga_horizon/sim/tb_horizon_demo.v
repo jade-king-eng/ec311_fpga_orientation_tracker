@@ -11,13 +11,11 @@ module tb_demo;
   end
   initial begin
     #100 rstn = 1;
-    // manual mode checks
     sw = 16'b0; #20; $display("all off      : pitch=%0d roll=%0d (want 0,0)", dut.pitch_sel, dut.roll_sel);
     sw[5:0] = 6'b000101; sw[12:6] = 7'b0001010; #20; $display("p=+10,r=+30  : pitch=%0d roll=%0d (want 10,30)", dut.pitch_sel, dut.roll_sel);
     sw[5:0] = 6'b111011; sw[12:6] = 7'b1110110; #20; $display("p=-10,r=-30  : pitch=%0d roll=%0d (want -10,-30)", dut.pitch_sel, dut.roll_sel);
     sw[5:0] = 6'b100000; sw[12:6] = 7'b1000000; #20; $display("extremes     : pitch=%0d roll=%0d (want -64,-192)", dut.pitch_sel, dut.roll_sel);
     sw[5:0] = 6'b011111; sw[12:6] = 7'b0111111; #20; $display("extremes     : pitch=%0d roll=%0d (want 62,189)", dut.pitch_sel, dut.roll_sel);
-    // auto mode
     sw = 16'h8000; #3_000_000;
     $display("auto sweep   : pitch %0d..%0d (want -30..30), roll %0d..%0d (want -45..45)", pmin,pmax,rmin,rmax);
     $finish;
