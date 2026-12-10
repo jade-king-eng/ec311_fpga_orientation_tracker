@@ -1,6 +1,6 @@
 `timescale 1ns / 1ps
 // -----------------------------------------------------------------------------
-// vga_timing.v   -   VGA 640x480 @ 60 Hz timing generator
+// vga_timing.v    VGA 640x480 @ 60 Hz timing generator
 //
 // Runs on the 100 MHz board clock and makes a 25 MHz pixel *enable* (pix_en)
 // instead of a separate clock. Every register that works at pixel rate in the
@@ -11,7 +11,7 @@
 //   vertical                              480      10      2    33    525
 // Both sync pulses are active LOW.
 //
-// x/y are the counters. They are only meaningful while video_on = 1; outside the
+// x/y are the counters -- only meaningful while video_on = 1 so outside the
 // visible area they keep counting through the porches and sync (x up to 799).
 //
 // frame_tick : single-cycle pulse at the start of vertical blanking. Use it to
@@ -28,7 +28,7 @@ module vga_timing #(
     parameter V_BP   = 33
 )(
     input  wire       clk,        // 100 MHz
-    input  wire       reset,      // active high, synchronous
+    input  wire       reset,      // active high
     output wire       pix_en,     // high 1 cycle in 4  -> 25 MHz pixel rate
     output wire [9:0] x,
     output wire [9:0] y,
