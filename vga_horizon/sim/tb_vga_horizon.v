@@ -1,7 +1,7 @@
 `timescale 1ns / 1ps
 // Frame-capture testbench for vga_horizon.
-// Acts like a monitor: it rebuilds the picture ONLY from hsync/vsync/rgb (the real
-// outputs), so it also proves that the sync alignment and the blanking are right.
+// rebuilds the picture ONLY from hsync/vsync/rgb (the real outputs), 
+// so it also proves that the sync alignment and the blanking are right.
 //
 // Run:   vvp tb +PITCH=20 +ROLL=-30 +OUT=frame.ppm
 // Then view/convert frame.ppm (see sim/run_sim.sh).
@@ -26,7 +26,6 @@ module tb_vga_horizon;
     // frame buffer: 640*480 x 12-bit
     reg [11:0] fb [0:307199];
 
-    // monitor-style reconstruction
     reg     hs_prev = 1, vs_prev = 1;
     integer col_since = 0;          // pixel ticks since hsync rose (back porch starts at 0)
     integer rises_since_vs = -1;    // hsync rises since vsync rose (-1 = waiting for first vsync)
