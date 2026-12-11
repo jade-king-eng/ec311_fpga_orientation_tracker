@@ -11,7 +11,7 @@ b. Team Members
 
 c. Demo Video
 
-[ADD DEMO VIDEO LINK HERE]
+(https://drive.google.com/file/d/1w74OmPsYloy2Ijk0lNPsB4b_BwbbQmuT/view?usp=vids_web)
 
 d. Overview
 
@@ -122,3 +122,20 @@ g. Design Notes
 - **Timing closure.** The first version of the angle math did a divide and square root in a single clock cycle. It passed simulation but failed timing at 100 MHz (WNS about -125 ns, a 135 ns path with 291 logic levels). Jason restructured the math into a multi-cycle state machine that computes one bit per clock. After the change, timing was met (WNS +0.709 ns, 0 failing endpoints).
 - **Why a display multiplexer.** The board's eight 7-segment digits share one set of segment wires, so the design lights one digit at a time fast enough to look continuous.
 - **Zero reference.** Zeroing stores the current angles and subtracts them from later readings.
+
+YouTube Demo Video Information
+Video Title: FPGA-Based Aircraft Attitude Indicator | Nexys A7 Orientation Tracker | BU EC311 Final Project
+
+Team Name: The Orientation Station
+
+Team Members: Jade King, Aishat Balogun, Mairead Peel, Jason Xu
+
+YouTube Description:
+
+The FPGA Orientation Tracker is an FPGA-based aircraft attitude indicator developed for Boston University's EC311 Introduction to Digital Logic Design course. Using the Nexys A7's onboard ADXL362 accelerometer and a custom SPI controller implemented in Verilog, the system filters acceleration measurements, estimates pitch and roll in real time, and displays the results on both a VGA artificial horizon and the onboard seven-segment display. A pushbutton allows the user to establish a new zero-reference orientation, with all processing and display generation performed entirely in FPGA hardware.
+
+GitHub Repository: https://github.com/jade-king-eng/ec311_fpga_orientation_tracker
+
+Team: The Orientation Station
+
+Team Members: Jade King, Aishat Balogun, Mairead Peel, Jason Xu
