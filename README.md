@@ -135,7 +135,3 @@ YouTube Description:
 The FPGA Orientation Tracker is an FPGA-based aircraft attitude indicator developed for Boston University's EC311 Introduction to Digital Logic Design course. Using the Nexys A7's onboard ADXL362 accelerometer and a custom SPI controller implemented in Verilog, the system filters acceleration measurements, estimates pitch and roll in real time, and displays the results on both a VGA artificial horizon and the onboard seven-segment display. A pushbutton allows the user to establish a new zero-reference orientation, with all processing and display generation performed entirely in FPGA hardware.
 
 GitHub Repository: https://github.com/jade-king-eng/ec311_fpga_orientation_tracker
-
-Team: The Orientation Station
-
-Team Members: Jade King, Aishat Balogun, Mairead Peel, Jason Xu
